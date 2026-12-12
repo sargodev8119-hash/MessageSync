@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "244719603854",
+    "project_id": "messagesync-54212",
+    "storage_bucket": "messagesync-54212.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:244719603854:android:e3c3c28544eb885531f9df",
+        "android_client_info": {
+          "package_name": "com.sargo.messagesync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGbGWBrb6CY65s_h742hKIp3ufr_4HDxg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
