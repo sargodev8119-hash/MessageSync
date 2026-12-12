@@ -8,7 +8,8 @@ from contextlib import contextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-APP = FastAPI(title="MessageSync Secure Backend")
+app = FastAPI(title="MessageSync Secure Backend")
+APP = app
 
 DB = os.getenv("DATABASE_PATH", "messagesync.db")
 
