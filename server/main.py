@@ -107,3 +107,14 @@ def result(request_id: str):
     if not item["approved"]:
         return {"approved": False}
     return {"approved": True, "pair_token": item["token"]}
+
+
+@app.get("/health")
+def health():
+    return {
+        "service": "MessageSync",
+        "status": "online",
+        "pairing": "available",
+        "message_sync": "not_implemented",
+        "storage": "not_configured"
+    }
