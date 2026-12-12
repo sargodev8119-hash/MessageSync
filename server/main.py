@@ -5,7 +5,7 @@ import secrets
 import hashlib
 from contextlib import contextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="MessageSync Secure Backend")
@@ -144,7 +144,7 @@ def join(data: Join):
     return {"request_id":rid,"approval_required":True}
 
 @app.get("/pair/requests")
-def pending(x_source_key: str = ""):
+def pending(x_source_key: str = Header(default="", alias="X-Source-Key")):
     now = int(time.time())
     with db() as c:
         sessions = c.execute(
@@ -167,7 +167,7 @@ def pending(x_source_key: str = ""):
     return {"requests":result}
 
 @app.post("/pair/approve")
-def approve(data: Approval, x_source_key: str = ""):
+def approve(data: Approval, x_source_key: str = Header(default="", alias="X-Source-Key")):
     now = int(time.time())
     with db() as c:
         req = c.execute(
