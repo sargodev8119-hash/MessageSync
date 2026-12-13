@@ -1,266 +1,508 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06110f">
-<title>MessageSync App Preview</title>
+<meta name="theme-color" content="#070b10">
+<title>MessageSync Web Tester</title>
 <style>
-:root{--bg:#06110f;--panel:#0d1d1b;--border:#19453c;--green:#10e5a0;--muted:#8ba99f;--white:#eafff7}
+:root {
+--bg:#070b10;--panel:#101923;--line:#24404c;
+--green:#00e5a0;--cyan:#00c8ff;
+--white:#eaf5ff;--muted:#91a6b7;
+--red:#ff647c;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{padding:20px;background:#091714;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
-.brand{font-size:25px;font-weight:900;color:var(--green);letter-spacing:2px}
-.sub{font-size:12px;color:var(--muted);margin-top:7px}
-.status{font-size:12px;color:var(--green);margin-top:10px}
-nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#091714;position:sticky;top:91px;z-index:4}
-nav button{white-space:nowrap;border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:12px 15px;border-radius:10px}
-nav button.active{background:#10382c;color:var(--green);border-color:var(--green)}
-main{max-width:850px;margin:auto;padding:18px 14px 100px}
-section{display:none}
-section.active{display:block}
-h2{font-size:21px;color:var(--green)}
-h3{font-size:14px;color:#a4cbbd}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{background:#102622;padding:16px;border-radius:12px}
-.metric strong{display:block;color:var(--green);font-size:22px;margin-top:12px}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-button.action{background:var(--green);color:#042016;border:0;padding:13px 17px;border-radius:10px;font-weight:bold;margin:6px 3px 6px 0}
-button.secondary{background:#17332c;color:var(--white);border:1px solid var(--border);padding:12px;border-radius:10px}
-input{width:100%;padding:14px;background:#071512;border:1px solid var(--border);border-radius:9px;color:white;margin:10px 0}
-.item{padding:14px 0;border-bottom:1px solid var(--border)}
-.tag{color:var(--green);font-size:12px}
-.bigcode{font-size:27px;letter-spacing:5px;color:var(--green);font-weight:bold;padding:15px 0}
-.log{font-family:monospace;font-size:12px;line-height:2;color:#9de9c9;overflow-wrap:anywhere}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#091714;border-top:1px solid var(--border);padding:12px;text-align:center;color:var(--muted);font-size:11px}
-.switch{accent-color:#10e5a0;width:20px;height:20px}
+body{
+margin:0;background:var(--bg);color:var(--white);
+font-family:system-ui,Arial,sans-serif
+}
+main{max-width:720px;margin:auto;padding:22px 15px 45px}
+header{text-align:center;padding:18px 0}
+.logo{font-size:35px;font-weight:900;letter-spacing:3px;color:var(--green)}
+.sub{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.card{
+background:var(--panel);border:1px solid var(--line);
+border-radius:17px;padding:19px;margin:15px 0
+}
+h2{font-size:14px;letter-spacing:2px;color:var(--cyan)}
+p{color:var(--muted);line-height:1.7}
+button{
+width:100%;padding:15px;border:0;border-radius:11px;
+background:var(--green);color:#06120e;font-weight:850;
+margin:7px 0;font-size:14px;cursor:pointer
+}
+button.alt{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+button.danger{background:#421923;color:#ff9aaa}
+button:disabled{opacity:.5}
+input,textarea{
+width:100%;padding:14px;margin:7px 0;
+border-radius:10px;border:1px solid #526875;
+background:#09121a;color:white;font-size:16px
+}
+.code{
+font-size:45px;letter-spacing:8px;text-align:center;
+color:var(--green);font-weight:900;padding:15px 0
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0a151c;padding:13px;border:1px solid #24404c;border-radius:11px}
+.stat small{display:block;color:var(--muted);margin-bottom:7px}
+.stat b{color:var(--green);overflow-wrap:anywhere}
+.status{padding:13px;border-radius:10px;background:#0b2022;color:#9cebd4;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{background:#32151d;color:#ff9aaa}
+.hidden{display:none!important}
+.log{font:12px/1.7 monospace;color:#9cebd4;white-space:pre-wrap;max-height:180px;overflow:auto}
+footer{text-align:center;color:#627888;font-size:11px;padding:25px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}.logo{font-size:27px}}
 </style>
 </head>
 <body>
+<main>
 <header>
- <div class="brand">MESSAGESYNC</div>
- <div class="sub">SECURE DEVICE SYNCHRONIZATION</div>
- <div class="status">● INTERACTIVE APP PREVIEW</div>
+<div class="logo">MESSAGE//SYNC</div>
+<div class="sub">COMPLETE WEB APP TESTER</div>
 </header>
 
-<nav>
-<button class="active" onclick="show('home',this)">Home</button>
-<button onclick="show('pair',this)">Pairing</button>
-<button onclick="show('messages',this)">Messages</button>
-<button onclick="show('sync',this)">Live Sync</button>
-<button onclick="show('security',this)">Security</button>
-<button onclick="show('settings',this)">Settings</button>
-</nav>
-
-<main>
-<section id="home" class="active">
-<h2>Dashboard</h2>
-<p class="muted">Welcome to your MessageSync application preview.</p>
+<section class="card">
+<h2>BACKEND CONNECTION</h2>
 <div class="grid">
-<div class="metric">Backend<strong id="backend">CHECKING</strong></div>
-<div class="metric">Pairing<strong id="pairstatus">NOT PAIRED</strong></div>
-<div class="metric">Devices<strong id="devices">0</strong></div>
-<div class="metric">Sync Status<strong id="syncstatus">IDLE</strong></div>
+<div class="stat"><small>SERVER</small><b id="server">CHECKING</b></div>
+<div class="stat"><small>PAIRING</small><b id="pairStatus">STANDBY</b></div>
 </div>
-<div class="card">
-<h3>DEVICE OVERVIEW</h3>
-<div class="item">Primary Device <span class="tag">THIS DEVICE</span></div>
-<div class="item">Secondary Device <span class="tag">NOT CONNECTED</span></div>
-<div class="item">Encryption <span class="tag">DEMO ENABLED</span></div>
+<p id="healthMessage">Connecting to Render...</p>
+<button class="alt" id="refreshHealth">CHECK SERVER</button>
+</section>
+
+<section class="card" id="home">
+<h2>SELECT DEVICE MODE</h2>
+<p>শুধু নিজের বা অনুমোদিত দুটি ডিভাইস ব্যবহার করো।</p>
+<button id="sourceMode">SOURCE DEVICE</button>
+<button class="alt" id="viewerMode">VIEWER DEVICE</button>
+</section>
+
+<section class="card hidden" id="source">
+<h2>SOURCE DEVICE</h2>
+<p>একটি অস্থায়ী ৬ সংখ্যার Pairing Code তৈরি করো।</p>
+<button id="create">GENERATE PAIRING CODE</button>
+
+<div id="codeBox" class="hidden">
+<div class="sub">YOUR PAIRING CODE</div>
+<div class="code" id="code">------</div>
+<div class="status" id="sourceMessage">
+অন্য ফোনে এই কোড ব্যবহার করো।
 </div>
-<div class="card">
-<h3>QUICK ACTIONS</h3>
-<button class="action" onclick="showById('pair')">Pair Device</button>
-<button class="secondary" onclick="showById('messages')">View Messages</button>
+<div class="status hidden" id="requestInfo"></div>
+<button id="approve" class="hidden">APPROVE DEVICE</button>
 </div>
-<div class="card">
-<h3>IMPORTANT</h3>
-<p class="muted">This is a browser-based interactive prototype. It does not access or read your phone's actual SMS messages.</p>
+<button class="alt back">BACK</button>
+</section>
+
+<section class="card hidden" id="viewer">
+<h2>VIEWER DEVICE</h2>
+<p>Source Device-এর কোড এখানে লিখো।</p>
+<input id="joinCode" inputmode="numeric" maxlength="6" placeholder="6 DIGIT CODE">
+<button id="join">REQUEST CONNECTION</button>
+<div id="viewerMessage" class="status hidden"></div>
+<button class="alt back">BACK</button>
+</section>
+
+<section class="card hidden" id="connected">
+<h2>DEVICE CONNECTION</h2>
+<div class="grid">
+<div class="stat"><small>CONNECTION</small><b id="connection">CONNECTED</b></div>
+<div class="stat"><small>DEVICE ROLE</small><b id="deviceRole">--</b></div>
+</div>
+<div class="status" style="margin-top:12px">
+Pairing সফল হয়েছে। এখন Test Message পাঠাও।
 </div>
 </section>
 
-<section id="pair">
-<h2>Device Pairing</h2>
-<div class="card">
-<h3>PAIR YOUR DEVICES</h3>
-<p class="muted">Generate a demonstration pairing code to preview the connection screen.</p>
-<button class="action" onclick="generateCode()">Generate Demo Code</button>
-<div class="bigcode" id="paircode">------</div>
-<p class="muted" id="pairmessage">No demo code generated.</p>
+<section class="card hidden" id="sync">
+<h2>ENCRYPTED TEST SYNC</h2>
+<p>এটি পরীক্ষামূলক লেখা। AES-GCM দিয়ে এনক্রিপ্ট করে Backend-এ পাঠানো হবে।</p>
+<textarea id="message" rows="3" maxlength="2000"
+placeholder="Write a test message..."></textarea>
+<button id="send">ENCRYPT & SEND</button>
+<button class="alt" id="receive">RECEIVE & DECRYPT</button>
+<div id="syncMessage" class="status hidden"></div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><small>LAST SENT</small><b id="sent">--</b></div>
+<div class="stat"><small>LAST RECEIVED</small><b id="received">--</b></div>
 </div>
-<div class="card">
-<h3>SECOND DEVICE</h3>
-<input id="codeinput" placeholder="Enter demonstration code" maxlength="6">
-<button class="action" onclick="connectDemo()">Connect Demo Device</button>
-<p id="connectmessage" class="muted">Waiting for demo connection.</p>
-</div>
-<div class="card">
-<h3>CONNECTED DEVICES</h3>
-<div id="deviceList" class="muted">No devices connected.</div>
-</div>
+<button class="danger" id="stop">STOP PAIRING</button>
 </section>
 
-<section id="messages">
-<h2>Messages</h2>
-<div class="card">
-<h3>DEMO INBOX</h3>
-<p class="muted">Fictional sample messages for UI testing only.</p>
-<div id="inbox">
-<div class="item"><b>Demo Contact 01</b><br><span class="muted">Hello! This is a sample message.</span><br><span class="tag">DEMO</span></div>
-<div class="item"><b>Demo Contact 02</b><br><span class="muted">MessageSync preview is working.</span><br><span class="tag">DEMO</span></div>
+<section class="card">
+<h2>SYSTEM DIAGNOSTICS</h2>
+<div class="grid">
+<div class="stat"><small>BACKEND</small><b id="diagBackend">--</b></div>
+<div class="stat"><small>PAIRING API</small><b id="diagPair">--</b></div>
+<div class="stat"><small>SYNC API</small><b id="diagSync">--</b></div>
+<div class="stat"><small>ENCRYPTION</small><b id="diagCrypto">--</b></div>
 </div>
-</div>
-<div class="card">
-<h3>MESSAGE PREVIEW</h3>
-<input id="demoText" placeholder="Write a fictional demo message">
-<button class="action" onclick="addDemoMessage()">Add Demo Message</button>
-<p class="muted">Messages entered here stay in this browser preview only.</p>
-</div>
+<h2 style="margin-top:22px">ACTIVITY LOG</h2>
+<div class="log" id="logs">MessageSync Tester initialized.</div>
 </section>
 
-<section id="sync">
-<h2>Live Synchronization</h2>
-<div class="card">
-<h3>SYNC CONTROL</h3>
-<p class="muted">Preview the synchronization interface.</p>
-<p>Current status: <b id="syncLabel" class="tag">IDLE</b></p>
-<button class="action" onclick="runSync()">Run Demo Sync</button>
-<button class="secondary" onclick="stopSync()">Stop Demo</button>
-</div>
-<div class="card">
-<h3>SYNCHRONIZATION LOG</h3>
-<div id="logs" class="log">System initialized.<br>Waiting for user action...</div>
-</div>
-</section>
-
-<section id="security">
-<h2>Security & Permissions</h2>
-<div class="card">
-<h3>SECURITY OVERVIEW</h3>
-<div class="item">Encrypted transport <span class="tag">BACKEND FEATURE</span></div>
-<div class="item">Local message access <span class="tag">NOT TESTED</span></div>
-<div class="item">Device authorization <span class="tag">NOT TESTED</span></div>
-<div class="item">Background operation <span class="tag">NOT TESTED</span></div>
-</div>
-<div class="card">
-<h3>PERMISSION PREVIEW</h3>
-<p class="muted">Actual Android permissions will only be requested by the installed Android application, with clear user consent.</p>
-</div>
-</section>
-
-<section id="settings">
-<h2>Settings</h2>
-<div class="card">
-<h3>APPLICATION SETTINGS</h3>
-<div class="item">Notifications <input class="switch" type="checkbox" checked></div>
-<div class="item">Demo Encryption Indicator <input class="switch" type="checkbox" checked></div>
-<div class="item">Auto Sync Preview <input class="switch" type="checkbox"></div>
-<div class="item">Dark Theme <input class="switch" type="checkbox" checked></div>
-</div>
-<div class="card">
-<h3>BACKEND CONNECTION</h3>
-<p class="muted">MessageSync Render API</p>
-<button class="action" onclick="checkBackend()">Check Backend</button>
-<p id="healthresult" class="muted">Not checked yet.</p>
-</div>
-<div class="card">
-<h3>ABOUT</h3>
-<p class="muted">MessageSync Preview v1.0<br>Android application prototype<br>Developer: Sargo</p>
-</div>
-</section>
+<footer>
+MESSAGE//SYNC · WEB TEST ENVIRONMENT<br>
+Real Android SMS access is not provided by this browser tester.
+</footer>
 </main>
 
-<div class="bottom">MESSAGESYNC • PREVIEW BUILD • NOT A REAL SMS CLIENT</div>
-
 <script>
-const API="https://messagesync-pairing.onrender.com";
-let currentCode="";
-let connected=false;
-let syncRunning=false;
+"use strict";
 
-function show(id,btn){
- document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- else document.querySelectorAll("nav button").forEach(b=>{
-  if(b.textContent.toLowerCase().includes(id))b.classList.add("active");
- });
+const API="https://messagesync-pairing.onrender.com";
+const $=id=>document.getElementById(id);
+
+let role="";
+let sourceKey="";
+let pairToken="";
+let requestId="";
+let poll=null;
+let expiry=null;
+let expiresAt=0;
+
+function log(s){
+$("logs").textContent+="\n["+new Date().toLocaleTimeString()+"] "+s;
+$("logs").scrollTop=$("logs").scrollHeight;
 }
-function showById(id){show(id)}
-function log(message){
- const box=document.getElementById("logs");
- box.innerHTML+=`<br>${new Date().toLocaleTimeString()} | ${message}`;
- box.scrollTop=box.scrollHeight;
+function show(id,on=true){$(id).classList.toggle("hidden",!on)}
+function message(id,text,error=false){
+$(id).textContent=text;
+$(id).className="status"+(error?" error":"");
+show(id,true);
 }
-function generateCode(){
- currentCode=String(Math.floor(100000+Math.random()*900000));
- document.getElementById("paircode").textContent=currentCode;
- document.getElementById("pairmessage").textContent="Demo code generated. This is not a real backend pairing token.";
- log("Demo pairing code generated.");
+function busy(id,on,label){
+const e=$(id);
+if(on){
+e.dataset.old=e.textContent;
+e.disabled=true;
+e.textContent=label;
+}else{
+e.disabled=false;
+e.textContent=e.dataset.old||e.textContent;
 }
-function connectDemo(){
- const value=document.getElementById("codeinput").value.trim();
- const msg=document.getElementById("connectmessage");
- if(!currentCode){msg.textContent="Generate a demo code first.";return}
- if(value!==currentCode){msg.textContent="Incorrect demo code.";return}
- connected=true;
- document.getElementById("pairstatus").textContent="DEMO PAIRED";
- document.getElementById("devices").textContent="2 (DEMO)";
- document.getElementById("deviceList").textContent="Primary Device + Secondary Demo Device";
- msg.textContent="Demo connection successful. No real device was paired.";
- log("Demo device connection simulated.");
 }
-function addDemoMessage(){
- const input=document.getElementById("demoText");
- if(!input.value.trim())return;
- const item=document.createElement("div");
- item.className="item";
- const b=document.createElement("b");
- b.textContent="Demo Contact";
- const p=document.createElement("div");
- p.className="muted";
- p.textContent=input.value;
- const tag=document.createElement("span");
- tag.className="tag";
- tag.textContent="DEMO ONLY";
- item.append(b,p,tag);
- document.getElementById("inbox").prepend(item);
- input.value="";
- log("Fictional message added to preview inbox.");
+function stopPolling(){
+if(poll)clearInterval(poll);
+if(expiry)clearInterval(expiry);
+poll=null;expiry=null;
 }
-function runSync(){
- if(!connected){log("Pairing demo required before sync.");return}
- syncRunning=true;
- document.getElementById("syncstatus").textContent="DEMO RUNNING";
- document.getElementById("syncLabel").textContent="DEMO RUNNING";
- log("Demo synchronization started.");
- log("No actual SMS data transferred.");
+async function api(path,method="GET",body=null,key=""){
+const headers={"Accept":"application/json"};
+if(body!==null)headers["Content-Type"]="application/json";
+if(key)headers["X-Source-Key"]=key;
+const response=await fetch(API+path,{
+method,headers,
+body:body===null?undefined:JSON.stringify(body),
+cache:"no-store"
+});
+const raw=await response.text();
+let data;
+try{data=raw?JSON.parse(raw):{}}
+catch{throw Error("Invalid server response")}
+if(!response.ok)
+throw Error(data.detail||data.error||"HTTP "+response.status);
+return data;
 }
-function stopSync(){
- syncRunning=false;
- document.getElementById("syncstatus").textContent="IDLE";
- document.getElementById("syncLabel").textContent="STOPPED";
- log("Demo synchronization stopped.");
+
+async function health(){
+try{
+const h=await api("/health");
+$("server").textContent="ONLINE";
+$("diagBackend").textContent="ONLINE";
+$("healthMessage").textContent=
+"Service: "+h.service+
+"\nPairing: "+h.pairing+
+"\nActive pairs: "+h.active_pairs+
+"\nEncrypted records: "+h.encrypted_sync_records;
+log("Backend health OK");
+}catch(e){
+$("server").textContent="OFFLINE";
+$("diagBackend").textContent="ERROR";
+$("healthMessage").textContent=e.message;
+log("Health error: "+e.message);
 }
-async function checkBackend(){
- const result=document.getElementById("healthresult");
- result.textContent="Checking backend...";
- try{
-  const r=await fetch(API+"/health");
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const data=await r.json();
-  document.getElementById("backend").textContent="ONLINE";
-  result.textContent="Backend ONLINE | "+JSON.stringify(data);
-  log("Backend health check successful.");
- }catch(e){
-  document.getElementById("backend").textContent="OFFLINE";
-  result.textContent="Connection failed: "+e.message;
-  log("Backend check failed.");
- }
 }
-checkBackend();
+$("refreshHealth").onclick=health;
+setInterval(health,20000);
+health();
+
+function choose(r){
+stopPolling();
+role=r;sourceKey="";pairToken="";requestId="";
+show("home",false);
+show("source",r==="source");
+show("viewer",r==="viewer");
+show("connected",false);
+show("sync",false);
+show("codeBox",false);
+show("approve",false);
+show("requestInfo",false);
+show("viewerMessage",false);
+$("create").disabled=false;
+$("join").disabled=false;
+$("pairStatus").textContent="STANDBY";
+log("Selected "+r+" mode");
+}
+$("sourceMode").onclick=()=>choose("source");
+$("viewerMode").onclick=()=>choose("viewer");
+document.querySelectorAll(".back").forEach(b=>{
+b.onclick=()=>{
+stopPolling();
+show("source",false);show("viewer",false);
+show("home",true);
+role="";
+};
+});
+
+$("create").onclick=async()=>{
+busy("create",true,"GENERATING...");
+try{
+const d=await api("/pair/create","POST",{
+device_name:"MessageSync Web Source"
+});
+if(!d.code||!d.source_key)throw Error("Missing code or source key");
+
+sourceKey=d.source_key;
+expiresAt=Date.now()+300000;
+$("code").textContent=d.code;
+show("codeBox",true);
+$("diagPair").textContent="CODE CREATED";
+$("pairStatus").textContent="WAITING";
+log("Pairing code created");
+
+expiry=setInterval(()=>{
+const left=Math.max(0,Math.ceil((expiresAt-Date.now())/1000));
+$("sourceMessage").textContent=
+"অন্য ফোনে কোডটি লিখো। মেয়াদ বাকি: "+left+" সেকেন্ড";
+if(left===0){
+clearInterval(expiry);expiry=null;
+message("sourceMessage","Code expired. Generate a new code.",true);
+}
+},1000);
+
+poll=setInterval(checkRequests,2500);
+await checkRequests();
+}catch(e){
+message("sourceMessage",e.message,true);
+log("Create error: "+e.message);
+}finally{busy("create",false)}
+};
+
+async function checkRequests(){
+if(!sourceKey||pairToken)return;
+try{
+const d=await api("/pair/requests","GET",null,sourceKey);
+if(d.requests&&d.requests.length){
+const q=d.requests[0];
+requestId=q.request_id;
+message("requestInfo",
+"NEW DEVICE REQUEST\nDevice: "+(q.device||"Unknown")+
+"\nনিজের ডিভাইস নিশ্চিত হলে অনুমোদন দাও।");
+show("approve",true);
+$("diagPair").textContent="APPROVAL REQUIRED";
+clearInterval(poll);poll=null;
+log("Viewer request received");
+}
+}catch(e){
+message("sourceMessage",e.message,true);
+log("Request check error: "+e.message);
+}
+}
+
+$("approve").onclick=async()=>{
+if(!requestId||!sourceKey)return;
+busy("approve",true,"APPROVING...");
+try{
+const d=await api("/pair/approve","POST",{
+request_id:requestId
+},sourceKey);
+if(!d.approved||!d.pair_token)
+throw Error("Approval not confirmed");
+connected(d.pair_token);
+message("requestInfo","DEVICE APPROVED. CONNECTION SUCCESSFUL.");
+}catch(e){
+message("requestInfo",e.message,true);
+log("Approval error: "+e.message);
+}finally{busy("approve",false)}
+};
+
+$("joinCode").oninput=e=>{
+e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);
+};
+
+$("join").onclick=async()=>{
+const code=$("joinCode").value.trim();
+if(!/^\d{6}$/.test(code)){
+message("viewerMessage","৬ সংখ্যার সঠিক কোড দাও।",true);
+return;
+}
+busy("join",true,"SENDING...");
+try{
+const d=await api("/pair/request","POST",{
+code,
+device_name:"MessageSync Web Viewer"
+});
+requestId=d.request_id;
+message("viewerMessage",
+"REQUEST SENT. Source Device থেকে অনুমোদনের অপেক্ষায়...");
+$("diagPair").textContent="WAITING APPROVAL";
+log("Pair request submitted");
+poll=setInterval(checkApproval,2500);
+await checkApproval();
+}catch(e){
+message("viewerMessage",e.message,true);
+log("Join error: "+e.message);
+}finally{busy("join",false)}
+};
+
+async function checkApproval(){
+if(!requestId||pairToken)return;
+try{
+const d=await api("/pair/result/"+encodeURIComponent(requestId));
+if(d.approved&&d.pair_token){
+connected(d.pair_token);
+message("viewerMessage","PAIRING SUCCESSFUL!");
+}
+}catch(e){
+message("viewerMessage",e.message,true);
+log("Approval check error: "+e.message);
+stopPolling();
+}
+}
+
+function connected(token){
+pairToken=token;
+show("connected",true);
+show("sync",true);
+$("deviceRole").textContent=role.toUpperCase();
+$("connection").textContent="CONNECTED";
+$("pairStatus").textContent="CONNECTED";
+$("diagPair").textContent="CONNECTED";
+stopPolling();
+log("Pairing successful");
+}
+
+// Encryption: both devices derive the same AES key from their pair token.
+function b64(bytes){
+let s="";
+bytes.forEach(x=>s+=String.fromCharCode(x));
+return btoa(s);
+}
+function unb64(s){
+return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+}
+async function makeKey(){
+if(!crypto.subtle)throw Error("HTTPS Web Crypto is required");
+const hash=await crypto.subtle.digest(
+"SHA-256",new TextEncoder().encode(pairToken)
+);
+return crypto.subtle.importKey(
+"raw",hash,{name:"AES-GCM"},false,["encrypt","decrypt"]
+);
+}
+async function encryptText(text){
+const key=await makeKey();
+const iv=crypto.getRandomValues(new Uint8Array(12));
+const cipher=await crypto.subtle.encrypt(
+{name:"AES-GCM",iv},key,new TextEncoder().encode(text)
+);
+return JSON.stringify({
+v:1,alg:"AES-GCM",iv:b64(iv),
+ciphertext:b64(new Uint8Array(cipher))
+});
+}
+async function decryptText(payload){
+const data=JSON.parse(payload);
+if(data.v!==1||data.alg!=="AES-GCM")
+throw Error("Unsupported encrypted data");
+const key=await makeKey();
+const plain=await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:unb64(data.iv)},
+key,unb64(data.ciphertext)
+);
+return new TextDecoder().decode(plain);
+}
+
+$("diagCrypto").textContent=
+crypto.subtle?"AVAILABLE":"UNAVAILABLE";
+
+$("send").onclick=async()=>{
+if(!pairToken)return;
+const text=$("message").value.trim();
+if(!text){
+message("syncMessage","আগে একটি Test Message লিখো।",true);
+return;
+}
+busy("send",true,"ENCRYPTING...");
+try{
+const encrypted_payload=await encryptText(text);
+const d=await api("/sync/upload","POST",{
+pair_token:pairToken,
+encrypted_payload
+});
+if(!d.saved)throw Error("Server did not save data");
+$("sent").textContent=new Date().toLocaleTimeString();
+$("diagSync").textContent="UPLOAD OK";
+message("syncMessage",
+"Encrypted data sent successfully. অন্য ডিভাইসে RECEIVE চাপো।");
+log("Encrypted test data uploaded");
+}catch(e){
+message("syncMessage",e.message,true);
+$("diagSync").textContent="ERROR";
+log("Send error: "+e.message);
+}finally{busy("send",false)}
+};
+
+$("receive").onclick=async()=>{
+if(!pairToken)return;
+busy("receive",true,"RECEIVING...");
+try{
+const d=await api("/sync/messages","POST",{
+pair_token:pairToken
+});
+if(!d.available){
+message("syncMessage","কোনো Test Data পাওয়া যায়নি। আগে অন্য ডিভাইস থেকে পাঠাও।");
+return;
+}
+const plain=await decryptText(d.encrypted_payload);
+$("syncMessage").textContent="DECRYPTED MESSAGE:\n"+plain;
+$("syncMessage").className="status";
+show("syncMessage",true);
+$("received").textContent=new Date().toLocaleTimeString();
+$("diagSync").textContent="DECRYPT OK";
+log("Encrypted data received and decrypted");
+}catch(e){
+message("syncMessage",e.message,true);
+$("diagSync").textContent="ERROR";
+log("Receive error: "+e.message);
+}finally{busy("receive",false)}
+};
+
+$("stop").onclick=async()=>{
+if(!pairToken)return;
+if(!confirm("Pairing বন্ধ এবং Test Data মুছে ফেলবে?"))return;
+busy("stop",true,"STOPPING...");
+try{
+const d=await api("/sync/stop","POST",{
+pair_token:pairToken
+});
+if(!d.stopped)throw Error("Stop not confirmed");
+pairToken="";
+show("connected",false);
+show("sync",false);
+$("pairStatus").textContent="STOPPED";
+$("diagPair").textContent="STOPPED";
+$("diagSync").textContent="STOPPED";
+log("Pairing stopped and test data deleted");
+}catch(e){
+message("syncMessage",e.message,true);
+log("Stop error: "+e.message);
+}finally{busy("stop",false)}
+};
 </script>
 </body>
 </html>
