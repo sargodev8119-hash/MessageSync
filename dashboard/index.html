@@ -1,192 +1,316 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MessageSync</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessageSync - Device Tester</title>
 <style>
-body{background:#070d14;color:white;font-family:Arial;padding:20px;max-width:600px;margin:auto}
-.card{background:#111e2b;border:1px solid #24404c;padding:18px;border-radius:15px;margin:15px 0}
-h1{color:#00e5a0;text-align:center}
-button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:9px;background:#00e5a0;font-weight:bold}
-input,textarea{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;background:#07121c;color:white;border:1px solid #345}
-.code{text-align:center;font-size:40px;color:#00e5a0;letter-spacing:8px}
-.status{color:#00e5a0;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;background:#06120f;color:#d8eee8;font-family:Arial,sans-serif}
+header{padding:24px 20px;border-bottom:1px solid #19483d}
+h1{color:#16d9a0;margin:0;font-size:30px}
+header p{color:#91aaa2}
+main{max-width:720px;margin:auto;padding:18px}
+.card{background:#0c211c;border:1px solid #205044;border-radius:18px;padding:22px;margin:18px 0}
+h2{color:#19dba4}
+h3{color:#b5d8ce}
+button{background:#10d6a0;color:#04251c;border:0;padding:14px 18px;border-radius:12px;font-weight:bold;font-size:16px;margin:6px 4px 6px 0;cursor:pointer}
+button.secondary{background:#173d33;color:#d8eee8;border:1px solid #347363}
+button:disabled{opacity:.5}
+input,textarea{width:100%;padding:15px;background:#061713;border:1px solid #326b5a;border-radius:10px;color:white;font-size:17px;margin:8px 0}
+textarea{min-height:100px;resize:vertical}
+.code{font-size:36px;letter-spacing:9px;color:#17e0a4;font-weight:bold;margin:20px 0}
+.status{padding:13px;border-radius:10px;background:#132d25;margin:12px 0;color:#b9d9ce;overflow-wrap:anywhere}
+.ok{color:#20e9a6}.bad{color:#ff8c8c}
+.hidden{display:none}
+.request{padding:15px;background:#102c23;border:1px solid #285c4c;border-radius:12px;margin:12px 0}
+small{color:#90aaa1}
+footer{text-align:center;color:#77968c;padding:25px;font-size:13px}
 </style>
 </head>
 <body>
-<h1>MESSAGE//SYNC</h1>
+<header>
+<h1>MESSAGESYNC</h1>
+<p>REAL BACKEND · TWO DEVICE PAIRING TEST</p>
+</header>
 
+<main>
 <div class="card">
-<h3>Backend Status</h3>
-<div id="health" class="status">Checking...</div>
-<button onclick="health()">CHECK BACKEND</button>
+<h3>Select this phone's role</h3>
+<button onclick="showMode('source')">SOURCE PHONE</button>
+<button class="secondary" onclick="showMode('viewer')">VIEWER DEVICE</button>
+<div id="apiStatus" class="status">Checking backend...</div>
+</div>
+
+<section id="source" class="hidden">
+<div class="card">
+<h2>Source Phone</h2>
+<p>এই ফোন থেকে Pairing Code তৈরি হবে।</p>
+<button id="createBtn" onclick="createPair()">Generate Real Pairing Code</button>
+<div id="sourceCode" class="code">------</div>
+<div id="sourceInfo" class="status">এখনও কোড তৈরি হয়নি।</div>
 </div>
 
 <div class="card">
-<h3>Source Device</h3>
-<button onclick="createPair()">CREATE REAL PAIRING CODE</button>
-<div id="code" class="code">------</div>
-<div id="sourceStatus" class="status"></div>
-<button onclick="checkRequests()">CHECK REQUEST</button>
-<button onclick="approve()">APPROVE DEVICE</button>
+<h3>Viewer Requests</h3>
+<button class="secondary" onclick="loadRequests()">Refresh Requests</button>
+<div id="requests">কোনো Request নেই।</div>
 </div>
 
+<div class="card hidden" id="sourceMessages">
+<h2>Test SMS Box</h2>
+<p>এখানে লেখা মেসেজ Viewer ফোনে পাঠানো হবে।</p>
+<textarea id="messageText" placeholder="Write a test message..."></textarea>
+<button onclick="sendMessage()">Send Test Message</button>
+<div id="sendStatus" class="status"></div>
+</div>
+</section>
+
+<section id="viewer" class="hidden">
 <div class="card">
-<h3>Viewer Device</h3>
-<input id="joinCode" maxlength="6" inputmode="numeric" placeholder="Enter 6 digit code">
-<button onclick="join()">CONNECT DEVICE</button>
-<div id="viewerStatus" class="status"></div>
-<button onclick="checkResult()">CHECK CONNECTION</button>
+<h2>Viewer Device</h2>
+<p>Source Phone থেকে পাওয়া ৬ সংখ্যার কোড লিখুন।</p>
+<input id="pairCode" inputmode="numeric" maxlength="6" placeholder="Enter 6 digit code">
+<input id="viewerName" maxlength="80" placeholder="Viewer device name" value="Viewer Android">
+<button onclick="joinPair()">Connect to Source</button>
+<div id="viewerStatus" class="status">Not connected</div>
 </div>
 
-<div class="card">
-<h3>Test Data</h3>
-<textarea id="msg" placeholder="Test message"></textarea>
-<button onclick="send()">SEND TEST DATA</button>
-<button onclick="receive()">RECEIVE TEST DATA</button>
-<div id="data" class="status"></div>
+<div class="card hidden" id="viewerMessages">
+<h2>Received Test Messages</h2>
+<div id="messages">Waiting for messages...</div>
 </div>
+</section>
+</main>
+
+<footer>MESSAGESYNC · REAL BACKEND TESTER · NOT AN SMS INBOX APP</footer>
 
 <script>
 const API="https://messagesync-pairing.onrender.com";
-let sourceKey="",requestId="",pairToken="",role="";
+const $=id=>document.getElementById(id);
+let sourceKey=sessionStorage.getItem("ms_source_key")||"";
+let pairToken=sessionStorage.getItem("ms_pair_token")||"";
+let requestId=sessionStorage.getItem("ms_request_id")||"";
+let sourceTimer=null,viewerTimer=null,lastUpdated="",lastMessage="";
 
-async function call(path,method="GET",body=null,key=""){
- let headers={"Accept":"application/json"};
- if(body!==null)headers["Content-Type"]="application/json";
- if(key)headers["X-Source-Key"]=key;
- const r=await fetch(API+path,{
-  method,headers,
-  body:body===null?undefined:JSON.stringify(body),
-  cache:"no-store"
- });
- let d={};
- try{d=await r.json()}catch(e){}
- if(!r.ok)throw Error(d.detail||d.error||"HTTP "+r.status);
- return d;
+async function api(path,method="GET",body=null,headers={}){
+  const options={method,headers:{...headers}};
+  if(body!==null){
+    options.headers["Content-Type"]="application/json";
+    options.body=JSON.stringify(body);
+  }
+  const response=await fetch(API+path,options);
+  const raw=await response.text();
+  let data={};
+  try{data=raw?JSON.parse(raw):{};}catch{data={detail:raw};}
+  if(!response.ok)throw new Error(data.detail||data.message||("HTTP "+response.status));
+  return data;
 }
 
-async function health(){
- try{
-  const d=await call("/health");
-  healthText("ONLINE: "+JSON.stringify(d));
- }catch(e){healthText("ERROR: "+e.message)}
+function showMode(mode){
+  $("source").classList.toggle("hidden",mode!=="source");
+  $("viewer").classList.toggle("hidden",mode!=="viewer");
+  if(mode==="source" && sourceKey){
+    $("sourceInfo").textContent="Source key restored. Checking requests...";
+    loadRequests();
+    startSourcePolling();
+  }
+  if(mode==="viewer" && pairToken){
+    $("viewerStatus").innerHTML='<span class="ok">CONNECTED SUCCESSFULLY</span>';
+    $("viewerMessages").classList.remove("hidden");
+    startViewerPolling();
+  }else if(mode==="viewer" && requestId){
+    $("viewerStatus").textContent="Request pending. Waiting for Source approval...";
+    startApprovalPolling();
+  }
 }
-function healthText(t){document.getElementById("health").textContent=t}
+
+async function checkBackend(){
+  try{
+    const d=await api("/health");
+    $("apiStatus").innerHTML='<span class="ok">Backend online · '+(d.status||"ready")+'</span>';
+  }catch(e){
+    $("apiStatus").innerHTML='<span class="bad">Backend connection failed: '+esc(e.message)+'</span>';
+  }
+}
 
 async function createPair(){
- try{
-  role="source";
-  const d=await call("/pair/create","POST",{
-   device_name:"MessageSync Source"
-  });
-  if(!d.code||!d.source_key)throw Error("Backend response incomplete");
-  sourceKey=d.source_key;
-  document.getElementById("code").textContent=d.code;
-  document.getElementById("sourceStatus").textContent="Code created. Waiting for viewer.";
- }catch(e){
-  document.getElementById("sourceStatus").textContent=e.message;
- }
+  $("createBtn").disabled=true;
+  $("sourceInfo").textContent="Contacting real backend...";
+  $("sourceCode").textContent="------";
+  try{
+    const d=await api("/pair/create","POST",{device_name:"Source Android"});
+    if(!d.code||!d.source_key)throw new Error("Backend did not return code/source_key");
+    sourceKey=d.source_key;
+    sessionStorage.setItem("ms_source_key",sourceKey);
+    $("sourceCode").textContent=String(d.code);
+    $("sourceInfo").innerHTML='<span class="ok">REAL CODE CREATED · Expires in '+(d.expires_in||300)+' seconds</span>';
+    startSourcePolling();
+  }catch(e){
+    $("sourceInfo").innerHTML='<span class="bad">Real code creation failed: '+esc(e.message)+'</span>';
+  }finally{$("createBtn").disabled=false;}
 }
 
-async function join(){
- try{
-  role="viewer";
-  const code=document.getElementById("joinCode").value.trim();
-  if(!/^\d{6}$/.test(code))throw Error("Enter a valid 6 digit code");
-  const d=await call("/pair/request","POST",{
-   code,device_name:"MessageSync Viewer"
-  });
-  requestId=d.request_id;
-  document.getElementById("viewerStatus").textContent="Request sent. Approve from source phone.";
- }catch(e){
-  document.getElementById("viewerStatus").textContent=e.message;
- }
-}
-
-async function checkRequests(){
- try{
-  const d=await call("/pair/requests","GET",null,sourceKey);
-  if(d.requests&&d.requests.length){
-   requestId=d.requests[0].request_id;
-   document.getElementById("sourceStatus").textContent="Viewer request received: "+requestId;
-  }else{
-   document.getElementById("sourceStatus").textContent="No pending request";
+async function loadRequests(){
+  if(!sourceKey){$("requests").textContent="Generate a real code first.";return;}
+  try{
+    const d=await api("/pair/requests","GET",null,{"X-Source-Key":sourceKey});
+    const list=d.requests||[];
+    if(!list.length){$("requests").textContent="No pending requests yet.";return;}
+    $("requests").innerHTML="";
+    list.forEach(r=>{
+      const div=document.createElement("div");
+      div.className="request";
+      const name=document.createElement("p");
+      name.textContent="Device: "+(r.device||"Unknown device");
+      const btn=document.createElement("button");
+      btn.textContent="Approve this device";
+      btn.onclick=()=>approve(r.request_id,btn);
+      div.append(name,btn);
+      $("requests").appendChild(div);
+    });
+  }catch(e){
+    $("requests").innerHTML='<span class="bad">Request check failed: '+esc(e.message)+'</span>';
   }
- }catch(e){
-  document.getElementById("sourceStatus").textContent=e.message;
- }
 }
 
-async function approve(){
- try{
-  if(!sourceKey||!requestId)throw Error("Create code and receive a request first");
-  const d=await call("/pair/approve","POST",{
-   request_id:requestId
-  },sourceKey);
-  if(!d.approved||!d.pair_token)throw Error("Approval not confirmed");
-  pairToken=d.pair_token;
-  document.getElementById("sourceStatus").textContent="CONNECTED";
- }catch(e){
-  document.getElementById("sourceStatus").textContent=e.message;
- }
-}
-
-async function checkResult(){
- try{
-  if(!requestId)throw Error("Send pairing request first");
-  const d=await call("/pair/result/"+encodeURIComponent(requestId));
-  if(d.approved&&d.pair_token){
-   pairToken=d.pair_token;
-   document.getElementById("viewerStatus").textContent="CONNECTED SUCCESSFULLY";
-  }else{
-   document.getElementById("viewerStatus").textContent="Waiting for approval";
+async function approve(id,btn){
+  btn.disabled=true;
+  try{
+    const d=await api("/pair/approve","POST",{request_id:id},{"X-Source-Key":sourceKey});
+    if(!d.approved||!d.pair_token)throw new Error("Backend did not approve pairing");
+    pairToken=d.pair_token;
+    sessionStorage.setItem("ms_pair_token",pairToken);
+    $("sourceMessages").classList.remove("hidden");
+    $("sourceInfo").innerHTML='<span class="ok">CONNECTED SUCCESSFULLY · Viewer approved</span>';
+    $("requests").textContent="Viewer connected successfully.";
+    startSourcePolling();
+  }catch(e){
+    btn.disabled=false;
+    alert("Approval failed: "+e.message);
   }
- }catch(e){
-  document.getElementById("viewerStatus").textContent=e.message;
- }
 }
 
-async function send(){
- try{
-  if(!pairToken)throw Error("Device is not connected");
-  const text=document.getElementById("msg").value;
-  if(!text.trim())throw Error("Write a message first");
-  const key=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pairToken));
-  const aes=await crypto.subtle.importKey("raw",key,"AES-GCM",false,["encrypt"]);
+function startSourcePolling(){
+  if(sourceTimer)clearInterval(sourceTimer);
+  if(sourceKey)sourceTimer=setInterval(loadRequests,2500);
+}
+
+async function joinPair(){
+  const code=$("pairCode").value.trim();
+  const name=$("viewerName").value.trim()||"Viewer Android";
+  if(!/^\d{6}$/.test(code)){alert("Enter the 6 digit code.");return;}
+  $("viewerStatus").textContent="Sending request to real backend...";
+  try{
+    const d=await api("/pair/request","POST",{code,device_name:name});
+    if(!d.request_id)throw new Error("Backend did not return request_id");
+    requestId=d.request_id;
+    sessionStorage.setItem("ms_request_id",requestId);
+    $("viewerStatus").textContent="Request sent. Waiting for Source Phone approval...";
+    startApprovalPolling();
+  }catch(e){
+    $("viewerStatus").innerHTML='<span class="bad">Connection request failed: '+esc(e.message)+'</span>';
+  }
+}
+
+function startApprovalPolling(){
+  if(viewerTimer)clearInterval(viewerTimer);
+  checkApproval();
+  viewerTimer=setInterval(checkApproval,2000);
+}
+
+async function checkApproval(){
+  if(!requestId)return;
+  try{
+    const d=await api("/pair/result/"+encodeURIComponent(requestId));
+    if(d.approved&&d.pair_token){
+      pairToken=d.pair_token;
+      sessionStorage.setItem("ms_pair_token",pairToken);
+      clearInterval(viewerTimer);viewerTimer=null;
+      $("viewerStatus").innerHTML='<span class="ok">CONNECTED SUCCESSFULLY</span>';
+      $("viewerMessages").classList.remove("hidden");
+      startViewerPolling();
+    }
+  }catch(e){
+    $("viewerStatus").innerHTML='<span class="bad">Pairing check: '+esc(e.message)+'</span>';
+  }
+}
+
+function b64(bytes){
+  let s="";bytes.forEach(x=>s+=String.fromCharCode(x));return btoa(s);
+}
+function unb64(s){
+  return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+}
+async function encryptionKey(){
+  const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("MessageSync-test-v1:"+pairToken));
+  return crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+}
+async function encryptMessage(message){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const encrypted=await crypto.subtle.encrypt(
-   {name:"AES-GCM",iv},aes,new TextEncoder().encode(text)
-  );
-  const b64=x=>btoa(String.fromCharCode(...x));
-  const payload=JSON.stringify({
-   v:1,alg:"AES-GCM",iv:b64(iv),
-   ciphertext:b64(new Uint8Array(encrypted))
-  });
-  const d=await call("/sync/upload","POST",{
-   pair_token:pairToken,encrypted_payload:payload
-  });
-  document.getElementById("data").textContent=JSON.stringify(d);
- }catch(e){document.getElementById("data").textContent=e.message}
+  const key=await encryptionKey();
+  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(message));
+  return JSON.stringify({v:1,iv:b64(iv),ciphertext:b64(new Uint8Array(encrypted))});
+}
+async function decryptMessage(payload){
+  const p=JSON.parse(payload);
+  if(p.v!==1)throw new Error("Unknown encrypted message format");
+  const key=await encryptionKey();
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p.iv)},key,unb64(p.ciphertext));
+  return new TextDecoder().decode(plain);
 }
 
-async function receive(){
- try{
-  if(!pairToken)throw Error("Device is not connected");
-  const d=await call("/sync/messages","POST",{pair_token:pairToken});
-  if(!d.available)throw Error("No data available");
-  const p=JSON.parse(d.encrypted_payload);
-  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pairToken));
-  const aes=await crypto.subtle.importKey("raw",hash,"AES-GCM",false,["decrypt"]);
-  const plain=await crypto.subtle.decrypt(
-   {name:"AES-GCM",iv:bytes(p.iv)},aes,bytes(p.ciphertext)
-  );
-  document.getElementById("data").textContent=new TextDecoder().decode(plain);
- }catch(e){document.getElementById("data").textContent=e.message}
+async function sendMessage(){
+  const message=$("messageText").value.trim();
+  if(!message)return alert("Write a message first.");
+  if(!pairToken)return alert("No approved Viewer connection.");
+  $("sendStatus").textContent="Encrypting and sending...";
+  try{
+    const encrypted_payload=await encryptMessage(message);
+    const d=await api("/sync/upload","POST",{pair_token:pairToken,encrypted_payload});
+    if(!d.saved)throw new Error("Backend did not confirm save");
+    $("sendStatus").innerHTML='<span class="ok">Message sent to backend successfully.</span>';
+    $("messageText").value="";
+  }catch(e){
+    $("sendStatus").innerHTML='<span class="bad">Send failed: '+esc(e.message)+'</span>';
+  }
 }
-health();
+
+function startViewerPolling(){
+  if(viewerTimer)clearInterval(viewerTimer);
+  pollMessages();
+  viewerTimer=setInterval(pollMessages,2000);
+}
+
+async function pollMessages(){
+  if(!pairToken)return;
+  try{
+    const d=await api("/sync/messages","POST",{pair_token:pairToken});
+    if(!d.available||!d.encrypted_payload)return;
+    if(d.updated===lastUpdated&&d.encrypted_payload===lastMessage)return;
+    const message=await decryptMessage(d.encrypted_payload);
+    lastUpdated=d.updated;
+    lastMessage=d.encrypted_payload;
+    const item=document.createElement("div");
+    item.className="request";
+    const title=document.createElement("strong");
+    title.textContent="Source Phone · Test Message";
+    const body=document.createElement("p");
+    body.textContent=message;
+    const time=document.createElement("small");
+    time.textContent="Received: "+new Date().toLocaleString();
+    item.append(title,body,time);
+    $("messages").prepend(item);
+  }catch(e){
+    $("messages").textContent="Message check failed: "+e.message;
+  }
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+checkBackend();
 </script>
 </body>
 </html>
