@@ -3,22 +3,36 @@ package com.sargo.messagesync
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
 private const val SERVER = "https://messagesync-pairing.onrender.com"
+
+private val Bg = Color(0xFF070B10)
+private val Panel = Color(0xFF101923)
+private val Panel2 = Color(0xFF142330)
+private val Green = Color(0xFF00E5A0)
+private val Cyan = Color(0xFF00C8FF)
+private val White = Color(0xFFEAF5FF)
+private val Muted = Color(0xFF8BA2B5)
+private val Red = Color(0xFFFF647C)
 
 private fun api(
     method: String,
@@ -26,11 +40,14 @@ private fun api(
     body: JSONObject? = null,
     sourceKey: String? = null
 ): JSONObject {
-    val connection = (URL(SERVER + path).openConnection() as HttpURLConnection)
+    val connection =
+        URL(SERVER + path).openConnection() as HttpURLConnection
+
     connection.requestMethod = method
     connection.connectTimeout = 15000
     connection.readTimeout = 15000
     connection.setRequestProperty("Accept", "application/json")
+
     if (body != null) {
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json")
@@ -38,14 +55,18 @@ private fun api(
             it.write(body.toString().toByteArray(Charsets.UTF_8))
         }
     }
+
     if (sourceKey != null) {
         connection.setRequestProperty("X-Source-Key", sourceKey)
     }
+
     val code = connection.responseCode
-    val stream = if (code in 200..299) connection.inputStream
-                 else connection.errorStream
+    val stream = if (code in 200..299)
+        connection.inputStream else connection.errorStream
+
     val response = stream.bufferedReader().use { it.readText() }
     connection.disconnect()
+
     if (code !in 200..299) {
         throw Exception("Server error $code: $response")
     }
@@ -72,10 +93,76 @@ private fun runApi(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
-            MaterialTheme {
-                PairingApp(this)
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Green,
+                    secondary = Cyan,
+                    background = Bg,
+                    surface = Panel,
+                    onPrimary = Bg,
+                    onBackground = White,
+                    onSurface = White
+                )
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = Bg
+                ) {
+                    PairingApp(this)
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun ConsoleButton(
+    label: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Green,
+            contentColor = Bg,
+            disabledContainerColor = Color(0xFF26343D),
+            disabledContentColor = Muted
+        )
+    ) {
+        Text(label, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+    }
+}
+
+@Composable
+private fun ConsolePanel(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, Color(0xFF24404C), RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                title.uppercase(),
+                color = Cyan,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp
+            )
+            content()
         }
     }
 }
@@ -93,46 +180,90 @@ fun PairingApp(activity: ComponentActivity) {
     var connected by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Bg)
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            "MessageSync",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(12.dp))
-        Text("নিজের দুইটি ডিভাইস নিরাপদে যুক্ত করুন")
-        Spacer(Modifier.height(28.dp))
+        // HEADER
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "MESSAGE//SYNC",
+                color = Green,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 3.sp
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                "SECURE DEVICE CONNECTION CONSOLE",
+                color = Muted,
+                fontSize = 10.sp,
+                letterSpacing = 2.sp
+            )
+            Spacer(Modifier.height(15.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Panel2, RoundedCornerShape(10.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("PAIRING MODULE", color = Cyan, fontSize = 11.sp)
+                Text(
+                    if (connected) "● CONNECTED" else "● STANDBY",
+                    color = if (connected) Green else Muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
 
         if (mode.isEmpty()) {
-            Button(
-                onClick = { mode = "source"; message = "" },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Source Device") }
-
-            Spacer(Modifier.height(12.dp))
-
-            Button(
-                onClick = { mode = "viewer"; message = "" },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Viewer Device") }
+            ConsolePanel("Select device mode") {
+                Text(
+                    "নিজের অনুমোদিত দুটি ডিভাইস সংযুক্ত করুন।",
+                    color = White
+                )
+                ConsoleButton("SOURCE DEVICE  >") {
+                    mode = "source"
+                    message = ""
+                }
+                OutlinedButton(
+                    onClick = {
+                        mode = "viewer"
+                        message = ""
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Cyan
+                    )
+                ) {
+                    Text("VIEWER DEVICE  >", fontWeight = FontWeight.Bold)
+                }
+            }
         }
 
         if (mode == "source") {
-            Text("Source Device", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(16.dp))
+            ConsolePanel("Source device / Control") {
+                Text("এই ফোন থেকে Pairing অনুমোদন নিয়ন্ত্রণ করুন।", color = Muted)
 
-            if (sourceCode.isEmpty()) {
-                Button(
-                    onClick = {
+                if (sourceCode.isEmpty()) {
+                    ConsoleButton("GENERATE PAIRING CODE") {
                         message = ""
                         runApi(activity, {
-                            api("POST", "/pair/create",
-                                JSONObject().put("device_name", "Source Android"))
+                            api(
+                                "POST",
+                                "/pair/create",
+                                JSONObject().put("device_name", "Source Android")
+                            )
                         }) { result, error ->
                             if (error != null) message = error
                             else {
@@ -141,20 +272,21 @@ fun PairingApp(activity: ComponentActivity) {
                             }
                         }
                     }
-                ) { Text("Pairing Code তৈরি করুন") }
-            } else {
-                Text("আপনার Pairing Code", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    sourceCode,
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text("এই কোডটি নিজের Viewer ফোনে লিখুন।")
-                Spacer(Modifier.height(20.dp))
-
-                Button(
-                    onClick = {
+                } else {
+                    Text("YOUR PAIRING CODE", color = Muted, fontSize = 11.sp)
+                    Text(
+                        sourceCode,
+                        color = Green,
+                        fontSize = 42.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 8.sp,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                    Text(
+                        "এই কোডটি নিজের Viewer ফোনে লিখুন।",
+                        color = White
+                    )
+                    ConsoleButton("CHECK PAIRING REQUEST") {
                         runApi(activity, {
                             api("GET", "/pair/requests", sourceKey = sourceKey)
                         }) { result, error ->
@@ -172,18 +304,20 @@ fun PairingApp(activity: ComponentActivity) {
                             }
                         }
                     }
-                ) { Text("Pairing অনুরোধ দেখুন") }
 
-                if (pendingId.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    Text("অনুরোধকারী ডিভাইস: $pendingDevice")
-                    Text("এটি আপনার নিজের ফোন হলে অনুমোদন করুন।")
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
+                    if (pendingId.isNotEmpty()) {
+                        HorizontalDivider(color = Color(0xFF29404B))
+                        Text("DEVICE REQUEST", color = Cyan)
+                        Text("ডিভাইস: $pendingDevice", color = White)
+                        Text(
+                            "ডিভাইসটি আপনার নিজের হলে অনুমোদন করুন।",
+                            color = Muted
+                        )
+                        ConsoleButton("APPROVE THIS DEVICE") {
                             runApi(activity, {
                                 api(
-                                    "POST", "/pair/approve",
+                                    "POST",
+                                    "/pair/approve",
                                     JSONObject().put("request_id", pendingId),
                                     sourceKey
                                 )
@@ -196,35 +330,46 @@ fun PairingApp(activity: ComponentActivity) {
                                 }
                             }
                         }
-                    ) { Text("অনুমোদন করুন") }
+                    }
                 }
             }
         }
 
         if (mode == "viewer") {
-            Text("Viewer Device", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(16.dp))
+            ConsolePanel("Viewer device / Connect") {
+                Text(
+                    "Source ফোন থেকে পাওয়া ৬ সংখ্যার কোড লিখুন।",
+                    color = Muted
+                )
+                OutlinedTextField(
+                    value = viewerCode,
+                    onValueChange = {
+                        if (it.length <= 6 && it.all(Char::isDigit)) {
+                            viewerCode = it
+                        }
+                    },
+                    label = { Text("6-DIGIT PAIRING CODE") },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Cyan,
+                        unfocusedBorderColor = Muted,
+                        focusedLabelColor = Cyan,
+                        cursorColor = Green
+                    )
+                )
 
-            OutlinedTextField(
-                value = viewerCode,
-                onValueChange = {
-                    if (it.length <= 6 && it.all(Char::isDigit)) {
-                        viewerCode = it
-                    }
-                },
-                label = { Text("৬ সংখ্যার Pairing Code") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Button(
-                enabled = viewerCode.length == 6 && requestId.isEmpty(),
-                onClick = {
+                ConsoleButton(
+                    "SEND CONNECTION REQUEST",
+                    enabled = viewerCode.length == 6 && requestId.isEmpty()
+                ) {
                     runApi(activity, {
                         api(
-                            "POST", "/pair/request",
+                            "POST",
+                            "/pair/request",
                             JSONObject()
                                 .put("code", viewerCode)
                                 .put("device_name", "Viewer Android")
@@ -237,12 +382,9 @@ fun PairingApp(activity: ComponentActivity) {
                         }
                     }
                 }
-            ) { Text("কানেক্টের অনুরোধ পাঠান") }
 
-            if (requestId.isNotEmpty() && !connected) {
-                Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = {
+                if (requestId.isNotEmpty() && !connected) {
+                    ConsoleButton("CHECK APPROVAL STATUS") {
                         runApi(activity, {
                             api("GET", "/pair/result/$requestId")
                         }) { result, error ->
@@ -255,37 +397,57 @@ fun PairingApp(activity: ComponentActivity) {
                             }
                         }
                     }
-                ) { Text("অনুমোদন যাচাই করুন") }
+                }
             }
         }
 
         if (connected) {
-            Spacer(Modifier.height(20.dp))
-            Text(
-                "ফোন দুটি সফলভাবে যুক্ত হয়েছে।",
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
+            ConsolePanel("Connection status") {
+                Text("● DEVICE PAIRING SUCCESSFUL", color = Green,
+                    fontWeight = FontWeight.Bold)
+                Text(
+                    "দুইটি ডিভাইস Pair হয়েছে।",
+                    color = White
+                )
+            }
         }
 
         if (message.isNotEmpty()) {
-            Spacer(Modifier.height(16.dp))
-            Text(message)
+            ConsolePanel("System message") {
+                Text(
+                    message,
+                    color = if (message.contains("error", true)) Red else White
+                )
+            }
         }
 
         if (mode.isNotEmpty()) {
-            Spacer(Modifier.height(28.dp))
-            OutlinedButton(onClick = {
-                mode = ""
-                sourceCode = ""
-                sourceKey = ""
-                viewerCode = ""
-                requestId = ""
-                pendingId = ""
-                pendingDevice = ""
-                message = ""
-                connected = false
-            }) { Text("ফিরে যান") }
+            OutlinedButton(
+                onClick = {
+                    mode = ""
+                    sourceCode = ""
+                    sourceKey = ""
+                    viewerCode = ""
+                    requestId = ""
+                    pendingId = ""
+                    pendingDevice = ""
+                    message = ""
+                    connected = false
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
+            ) {
+                Text("← BACK TO MAIN CONSOLE")
+            }
         }
+
+        Text(
+            "MESSAGE//SYNC  •  DEVICE OWNER CONTROL",
+            color = Muted,
+            fontSize = 9.sp,
+            letterSpacing = 1.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
     }
 }
