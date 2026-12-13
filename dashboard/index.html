@@ -3,131 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MessageSync | Live Control</title>
+<meta name="theme-color" content="#06110f">
+<title>MessageSync App Preview</title>
 <style>
+:root{--bg:#06110f;--panel:#0d1d1b;--border:#19453c;--green:#10e5a0;--muted:#8ba99f;--white:#eafff7}
 *{box-sizing:border-box}
-body{margin:0;background:#050b10;color:#d9f7ef;
-font-family:Arial,sans-serif;padding:18px}
-header{border-bottom:1px solid #164b42;padding:15px 0}
-h1{color:#00ff9c;letter-spacing:2px;font-size:25px}
-.sub{color:#6e9b91;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:20px}
-.card{background:#0b171b;border:1px solid #174a40;border-radius:10px;padding:17px;min-height:105px}
-.card h3{font-size:12px;color:#72a99b;margin:0 0 13px}
-.value{font-size:19px;color:#00ff9c;font-weight:bold;overflow-wrap:anywhere}
-.small{font-size:11px;color:#80a49a;margin-top:8px}
-.panel{background:#091419;border:1px solid #174a40;border-radius:10px;padding:16px;margin-top:15px}
-.panel h2{font-size:15px;color:#00ff9c}
-button{background:#00bd82;color:#00170e;border:0;padding:12px 20px;border-radius:6px;font-weight:bold}
-.log{font-family:monospace;font-size:12px;line-height:1.8;color:#8fffc8;white-space:pre-wrap}
-.green{color:#00ff9c}.red{color:#ff6666}.yellow{color:#ffd166}
-footer{text-align:center;color:#64877d;font-size:11px;padding:25px}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:20px;background:#091714;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.brand{font-size:25px;font-weight:900;color:var(--green);letter-spacing:2px}
+.sub{font-size:12px;color:var(--muted);margin-top:7px}
+.status{font-size:12px;color:var(--green);margin-top:10px}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#091714;position:sticky;top:91px;z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:12px 15px;border-radius:10px}
+nav button.active{background:#10382c;color:var(--green);border-color:var(--green)}
+main{max-width:850px;margin:auto;padding:18px 14px 100px}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px;color:var(--green)}
+h3{font-size:14px;color:#a4cbbd}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:#102622;padding:16px;border-radius:12px}
+.metric strong{display:block;color:var(--green);font-size:22px;margin-top:12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+button.action{background:var(--green);color:#042016;border:0;padding:13px 17px;border-radius:10px;font-weight:bold;margin:6px 3px 6px 0}
+button.secondary{background:#17332c;color:var(--white);border:1px solid var(--border);padding:12px;border-radius:10px}
+input{width:100%;padding:14px;background:#071512;border:1px solid var(--border);border-radius:9px;color:white;margin:10px 0}
+.item{padding:14px 0;border-bottom:1px solid var(--border)}
+.tag{color:var(--green);font-size:12px}
+.bigcode{font-size:27px;letter-spacing:5px;color:var(--green);font-weight:bold;padding:15px 0}
+.log{font-family:monospace;font-size:12px;line-height:2;color:#9de9c9;overflow-wrap:anywhere}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#091714;border-top:1px solid var(--border);padding:12px;text-align:center;color:var(--muted);font-size:11px}
+.switch{accent-color:#10e5a0;width:20px;height:20px}
 </style>
 </head>
 <body>
 <header>
-<h1>MESSAGESYNC</h1>
-<div class="sub">LIVE SYSTEM MONITOR // VERSION 1.0</div>
-<div class="sub" id="updated">Connecting...</div>
+ <div class="brand">MESSAGESYNC</div>
+ <div class="sub">SECURE DEVICE SYNCHRONIZATION</div>
+ <div class="status">● INTERACTIVE APP PREVIEW</div>
 </header>
 
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('pair',this)">Pairing</button>
+<button onclick="show('messages',this)">Messages</button>
+<button onclick="show('sync',this)">Live Sync</button>
+<button onclick="show('security',this)">Security</button>
+<button onclick="show('settings',this)">Settings</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<h2>Dashboard</h2>
+<p class="muted">Welcome to your MessageSync application preview.</p>
 <div class="grid">
-<div class="card"><h3>BACKEND</h3><div class="value" id="backend">CHECKING</div><div class="small">Render Server</div></div>
-<div class="card"><h3>PAIRING</h3><div class="value" id="pairing">CHECKING</div><div class="small">Pairing availability</div></div>
-<div class="card"><h3>ACTIVE PAIRS</h3><div class="value" id="pairs">--</div></div>
-<div class="card"><h3>ENCRYPTED RECORDS</h3><div class="value" id="records">--</div></div>
-<div class="card"><h3>STORAGE</h3><div class="value" id="storage">--</div></div>
-<div class="card"><h3>MESSAGE SYNC API</h3><div class="value" id="sync">--</div></div>
-<div class="card"><h3>ANDROID BUILD</h3><div class="value" id="build">CHECKING</div><div class="small" id="buildtime">GitHub Actions</div></div>
-<div class="card"><h3>LAST CHECK</h3><div class="value" id="last">--</div></div>
+<div class="metric">Backend<strong id="backend">CHECKING</strong></div>
+<div class="metric">Pairing<strong id="pairstatus">NOT PAIRED</strong></div>
+<div class="metric">Devices<strong id="devices">0</strong></div>
+<div class="metric">Sync Status<strong id="syncstatus">IDLE</strong></div>
 </div>
+<div class="card">
+<h3>DEVICE OVERVIEW</h3>
+<div class="item">Primary Device <span class="tag">THIS DEVICE</span></div>
+<div class="item">Secondary Device <span class="tag">NOT CONNECTED</span></div>
+<div class="item">Encryption <span class="tag">DEMO ENABLED</span></div>
+</div>
+<div class="card">
+<h3>QUICK ACTIONS</h3>
+<button class="action" onclick="showById('pair')">Pair Device</button>
+<button class="secondary" onclick="showById('messages')">View Messages</button>
+</div>
+<div class="card">
+<h3>IMPORTANT</h3>
+<p class="muted">This is a browser-based interactive prototype. It does not access or read your phone's actual SMS messages.</p>
+</div>
+</section>
 
-<div class="panel">
-<h2>ANDROID FUNCTIONAL TESTS</h2>
-<div class="log" id="tests">
-SMS Permission: NOT VERIFIED
-SMS Reading: NOT VERIFIED
-Two-device Sync: NOT VERIFIED
-Background Sync: NOT VERIFIED
-Encryption Delivery: NOT VERIFIED
-Android Compatibility: NOT VERIFIED
-Real Device Test: REQUIRED
+<section id="pair">
+<h2>Device Pairing</h2>
+<div class="card">
+<h3>PAIR YOUR DEVICES</h3>
+<p class="muted">Generate a demonstration pairing code to preview the connection screen.</p>
+<button class="action" onclick="generateCode()">Generate Demo Code</button>
+<div class="bigcode" id="paircode">------</div>
+<p class="muted" id="pairmessage">No demo code generated.</p>
 </div>
+<div class="card">
+<h3>SECOND DEVICE</h3>
+<input id="codeinput" placeholder="Enter demonstration code" maxlength="6">
+<button class="action" onclick="connectDemo()">Connect Demo Device</button>
+<p id="connectmessage" class="muted">Waiting for demo connection.</p>
 </div>
+<div class="card">
+<h3>CONNECTED DEVICES</h3>
+<div id="deviceList" class="muted">No devices connected.</div>
+</div>
+</section>
 
-<div class="panel">
-<h2>SYSTEM DIAGNOSTICS</h2>
-<div class="log" id="logs">Initializing monitoring...</div>
+<section id="messages">
+<h2>Messages</h2>
+<div class="card">
+<h3>DEMO INBOX</h3>
+<p class="muted">Fictional sample messages for UI testing only.</p>
+<div id="inbox">
+<div class="item"><b>Demo Contact 01</b><br><span class="muted">Hello! This is a sample message.</span><br><span class="tag">DEMO</span></div>
+<div class="item"><b>Demo Contact 02</b><br><span class="muted">MessageSync preview is working.</span><br><span class="tag">DEMO</span></div>
 </div>
-
-<div class="panel">
-<h2>GITHUB BUILD DETAILS</h2>
-<div class="log" id="github">Waiting for GitHub...</div>
 </div>
-
-<div class="panel">
-<button onclick="refresh()">REFRESH NOW</button>
-<p class="small">Automatic refresh every 20 seconds.</p>
+<div class="card">
+<h3>MESSAGE PREVIEW</h3>
+<input id="demoText" placeholder="Write a fictional demo message">
+<button class="action" onclick="addDemoMessage()">Add Demo Message</button>
+<p class="muted">Messages entered here stay in this browser preview only.</p>
 </div>
+</section>
 
-<footer>MESSAGESYNC // AUTHORIZED DEVICE MONITORING<br>
-Monitoring only. No SMS content is displayed here.</footer>
+<section id="sync">
+<h2>Live Synchronization</h2>
+<div class="card">
+<h3>SYNC CONTROL</h3>
+<p class="muted">Preview the synchronization interface.</p>
+<p>Current status: <b id="syncLabel" class="tag">IDLE</b></p>
+<button class="action" onclick="runSync()">Run Demo Sync</button>
+<button class="secondary" onclick="stopSync()">Stop Demo</button>
+</div>
+<div class="card">
+<h3>SYNCHRONIZATION LOG</h3>
+<div id="logs" class="log">System initialized.<br>Waiting for user action...</div>
+</div>
+</section>
+
+<section id="security">
+<h2>Security & Permissions</h2>
+<div class="card">
+<h3>SECURITY OVERVIEW</h3>
+<div class="item">Encrypted transport <span class="tag">BACKEND FEATURE</span></div>
+<div class="item">Local message access <span class="tag">NOT TESTED</span></div>
+<div class="item">Device authorization <span class="tag">NOT TESTED</span></div>
+<div class="item">Background operation <span class="tag">NOT TESTED</span></div>
+</div>
+<div class="card">
+<h3>PERMISSION PREVIEW</h3>
+<p class="muted">Actual Android permissions will only be requested by the installed Android application, with clear user consent.</p>
+</div>
+</section>
+
+<section id="settings">
+<h2>Settings</h2>
+<div class="card">
+<h3>APPLICATION SETTINGS</h3>
+<div class="item">Notifications <input class="switch" type="checkbox" checked></div>
+<div class="item">Demo Encryption Indicator <input class="switch" type="checkbox" checked></div>
+<div class="item">Auto Sync Preview <input class="switch" type="checkbox"></div>
+<div class="item">Dark Theme <input class="switch" type="checkbox" checked></div>
+</div>
+<div class="card">
+<h3>BACKEND CONNECTION</h3>
+<p class="muted">MessageSync Render API</p>
+<button class="action" onclick="checkBackend()">Check Backend</button>
+<p id="healthresult" class="muted">Not checked yet.</p>
+</div>
+<div class="card">
+<h3>ABOUT</h3>
+<p class="muted">MessageSync Preview v1.0<br>Android application prototype<br>Developer: Sargo</p>
+</div>
+</section>
+</main>
+
+<div class="bottom">MESSAGESYNC • PREVIEW BUILD • NOT A REAL SMS CLIENT</div>
 
 <script>
 const API="https://messagesync-pairing.onrender.com";
-const REPO="sargodev8119-hash/MessageSync";
+let currentCode="";
+let connected=false;
+let syncRunning=false;
 
-function set(id,value){
- document.getElementById(id).textContent=value;
+function show(id,btn){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll("nav button").forEach(b=>{
+  if(b.textContent.toLowerCase().includes(id))b.classList.add("active");
+ });
 }
+function showById(id){show(id)}
 function log(message){
- const el=document.getElementById("logs");
- el.textContent=new Date().toLocaleTimeString()+" | "+message+"\n"+el.textContent;
+ const box=document.getElementById("logs");
+ box.innerHTML+=`<br>${new Date().toLocaleTimeString()} | ${message}`;
+ box.scrollTop=box.scrollHeight;
 }
-async function refresh(){
- set("last","...");
- set("updated","Checking live services...");
+function generateCode(){
+ currentCode=String(Math.floor(100000+Math.random()*900000));
+ document.getElementById("paircode").textContent=currentCode;
+ document.getElementById("pairmessage").textContent="Demo code generated. This is not a real backend pairing token.";
+ log("Demo pairing code generated.");
+}
+function connectDemo(){
+ const value=document.getElementById("codeinput").value.trim();
+ const msg=document.getElementById("connectmessage");
+ if(!currentCode){msg.textContent="Generate a demo code first.";return}
+ if(value!==currentCode){msg.textContent="Incorrect demo code.";return}
+ connected=true;
+ document.getElementById("pairstatus").textContent="DEMO PAIRED";
+ document.getElementById("devices").textContent="2 (DEMO)";
+ document.getElementById("deviceList").textContent="Primary Device + Secondary Demo Device";
+ msg.textContent="Demo connection successful. No real device was paired.";
+ log("Demo device connection simulated.");
+}
+function addDemoMessage(){
+ const input=document.getElementById("demoText");
+ if(!input.value.trim())return;
+ const item=document.createElement("div");
+ item.className="item";
+ const b=document.createElement("b");
+ b.textContent="Demo Contact";
+ const p=document.createElement("div");
+ p.className="muted";
+ p.textContent=input.value;
+ const tag=document.createElement("span");
+ tag.className="tag";
+ tag.textContent="DEMO ONLY";
+ item.append(b,p,tag);
+ document.getElementById("inbox").prepend(item);
+ input.value="";
+ log("Fictional message added to preview inbox.");
+}
+function runSync(){
+ if(!connected){log("Pairing demo required before sync.");return}
+ syncRunning=true;
+ document.getElementById("syncstatus").textContent="DEMO RUNNING";
+ document.getElementById("syncLabel").textContent="DEMO RUNNING";
+ log("Demo synchronization started.");
+ log("No actual SMS data transferred.");
+}
+function stopSync(){
+ syncRunning=false;
+ document.getElementById("syncstatus").textContent="IDLE";
+ document.getElementById("syncLabel").textContent="STOPPED";
+ log("Demo synchronization stopped.");
+}
+async function checkBackend(){
+ const result=document.getElementById("healthresult");
+ result.textContent="Checking backend...";
  try{
-  const r=await fetch(API+"/health",{cache:"no-store"});
-  if(!r.ok)throw Error("HTTP "+r.status);
-  const d=await r.json();
-  set("backend",d.status==="online"?"ONLINE":"CHECK");
-  set("pairing",d.pairing==="available"?"AVAILABLE":String(d.pairing??"UNKNOWN"));
-  set("pairs",d.active_pairs??"--");
-  set("records",d.encrypted_sync_records??"--");
-  set("storage",d.storage??"UNKNOWN");
-  set("sync",d.message_sync??"UNKNOWN");
-  log("Backend health response received.");
-  log("Active pairs: "+(d.active_pairs??"unknown"));
-  log("Encrypted records: "+(d.encrypted_sync_records??"unknown"));
+  const r=await fetch(API+"/health");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const data=await r.json();
+  document.getElementById("backend").textContent="ONLINE";
+  result.textContent="Backend ONLINE | "+JSON.stringify(data);
+  log("Backend health check successful.");
  }catch(e){
-  set("backend","OFFLINE / ERROR");
-  set("pairing","UNKNOWN");
-  log("Backend check failed: "+e.message);
-  log("Possible network, server or CORS issue.");
- }
- set("last",new Date().toLocaleTimeString());
- set("updated","Last updated: "+new Date().toLocaleString());
- try{
-  const r=await fetch("https://api.github.com/repos/"+REPO+"/actions/runs?per_page=5");
-  if(!r.ok)throw Error("GitHub HTTP "+r.status);
-  const d=await r.json();
-  const run=d.workflow_runs?.[0];
-  if(run){
-   set("build",run.status==="completed"?run.conclusion.toUpperCase():"RUNNING");
-   set("buildtime",run.name+" | "+run.head_branch);
-   set("github","Build: "+run.name+"\nStatus: "+run.status+"\nResult: "+(run.conclusion||"Pending")+"\nCommit: "+run.head_sha+"\nUpdated: "+run.updated_at);
-  }else{
-   set("build","NO BUILD");
-   set("github","No workflow runs found.");
-  }
- }catch(e){
-  set("build","UNKNOWN");
-  set("github","GitHub check failed: "+e.message);
+  document.getElementById("backend").textContent="OFFLINE";
+  result.textContent="Connection failed: "+e.message;
+  log("Backend check failed.");
  }
 }
-refresh();
-setInterval(refresh,20000);
+checkBackend();
 </script>
 </body>
 </html>
