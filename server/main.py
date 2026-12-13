@@ -6,9 +6,20 @@ import hashlib
 from contextlib import contextmanager
 
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="MessageSync Secure Backend")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://sargodev8119-hash.github.io"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 APP = app
 
 DB = os.getenv("DATABASE_PATH", "messagesync.db")
