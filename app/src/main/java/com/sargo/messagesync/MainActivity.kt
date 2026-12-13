@@ -20,6 +20,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -179,6 +182,60 @@ fun PairingApp(activity: ComponentActivity) {
     var message by remember { mutableStateOf("") }
     var connected by remember { mutableStateOf(false) }
 
+    var pairToken by remember { mutableStateOf("") }
+
+    // Source: automatically check incoming pairing requests.
+    LaunchedEffect(mode, sourceCode, sourceKey, pendingId, connected) {
+        if (mode == "source" && sourceCode.isNotEmpty() &&
+            sourceKey.isNotEmpty() && pendingId.isEmpty() && !connected) {
+            while (true) {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        api("GET", "/pair/requests", sourceKey = sourceKey)
+                    }
+                    val list = result.getJSONArray("requests")
+                    if (list.length() > 0) {
+                        val item = list.getJSONObject(0)
+                        pendingId = item.getString("request_id")
+                        pendingDevice = item.getString("device")
+                        message = "নতুন Pairing Request এসেছে।"
+                        break
+                    }
+                } catch (e: Exception) {
+                    message = "Server: ${e.message}"
+                }
+                delay(2500)
+            }
+        }
+    }
+
+    // Viewer: automatically check approval and save the pair token.
+    LaunchedEffect(mode, requestId, connected) {
+        if (mode == "viewer" && requestId.isNotEmpty() && !connected) {
+            while (true) {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        api("GET", "/pair/result/$requestId")
+                    }
+                    if (result.optBoolean("approved", false)) {
+                        pairToken = result.optString("pair_token")
+                        connected = pairToken.isNotEmpty()
+                        message = if (connected)
+                            "Pairing সফল হয়েছে।"
+                        else
+                            "Pair Token পাওয়া যায়নি।"
+                        break
+                    }
+                    message = "Source ফোনের অনুমোদনের অপেক্ষায়..."
+                } catch (e: Exception) {
+                    message = "Server: ${e.message}"
+                }
+                delay(2500)
+            }
+        }
+    }
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -324,8 +381,12 @@ fun PairingApp(activity: ComponentActivity) {
                             }) { result, error ->
                                 if (error != null) message = error
                                 else {
-                                    connected = true
-                                    message = "দুইটি ফোন Pair হয়েছে।"
+                                    pairToken = result!!.optString("pair_token")
+                                    connected = pairToken.isNotEmpty()
+                                    message = if (connected)
+                                        "দুইটি ফোন Pair হয়েছে।"
+                                    else
+                                        "Pair Token পাওয়া যায়নি।"
                                     pendingId = ""
                                 }
                             }
@@ -390,8 +451,12 @@ fun PairingApp(activity: ComponentActivity) {
                         }) { result, error ->
                             if (error != null) message = error
                             else if (result!!.getBoolean("approved")) {
-                                connected = true
-                                message = "দুইটি ফোন Pair হয়েছে।"
+                                pairToken = result!!.optString("pair_token")
+                                connected = pairToken.isNotEmpty()
+                                message = if (connected)
+                                    "দুইটি ফোন Pair হয়েছে।"
+                                else
+                                    "Pair Token পাওয়া যায়নি।"
                             } else {
                                 message = "Source ফোনের অনুমোদনের অপেক্ষায়।"
                             }
