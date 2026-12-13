@@ -51,16 +51,16 @@ private fun api(
     connection.readTimeout = 15000
     connection.setRequestProperty("Accept", "application/json")
 
+    if (sourceKey != null) {
+        connection.setRequestProperty("X-Source-Key", sourceKey)
+    }
+
     if (body != null) {
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json")
         connection.outputStream.use {
             it.write(body.toString().toByteArray(Charsets.UTF_8))
         }
-    }
-
-    if (sourceKey != null) {
-        connection.setRequestProperty("X-Source-Key", sourceKey)
     }
 
     val code = connection.responseCode
