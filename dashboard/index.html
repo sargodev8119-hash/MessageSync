@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MessageSync | Live Control</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b10;color:#d9f7ef;
+font-family:Arial,sans-serif;padding:18px}
+header{border-bottom:1px solid #164b42;padding:15px 0}
+h1{color:#00ff9c;letter-spacing:2px;font-size:25px}
+.sub{color:#6e9b91;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:20px}
+.card{background:#0b171b;border:1px solid #174a40;border-radius:10px;padding:17px;min-height:105px}
+.card h3{font-size:12px;color:#72a99b;margin:0 0 13px}
+.value{font-size:19px;color:#00ff9c;font-weight:bold;overflow-wrap:anywhere}
+.small{font-size:11px;color:#80a49a;margin-top:8px}
+.panel{background:#091419;border:1px solid #174a40;border-radius:10px;padding:16px;margin-top:15px}
+.panel h2{font-size:15px;color:#00ff9c}
+button{background:#00bd82;color:#00170e;border:0;padding:12px 20px;border-radius:6px;font-weight:bold}
+.log{font-family:monospace;font-size:12px;line-height:1.8;color:#8fffc8;white-space:pre-wrap}
+.green{color:#00ff9c}.red{color:#ff6666}.yellow{color:#ffd166}
+footer{text-align:center;color:#64877d;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>MESSAGESYNC</h1>
+<div class="sub">LIVE SYSTEM MONITOR // VERSION 1.0</div>
+<div class="sub" id="updated">Connecting...</div>
+</header>
+
+<div class="grid">
+<div class="card"><h3>BACKEND</h3><div class="value" id="backend">CHECKING</div><div class="small">Render Server</div></div>
+<div class="card"><h3>PAIRING</h3><div class="value" id="pairing">CHECKING</div><div class="small">Pairing availability</div></div>
+<div class="card"><h3>ACTIVE PAIRS</h3><div class="value" id="pairs">--</div></div>
+<div class="card"><h3>ENCRYPTED RECORDS</h3><div class="value" id="records">--</div></div>
+<div class="card"><h3>STORAGE</h3><div class="value" id="storage">--</div></div>
+<div class="card"><h3>MESSAGE SYNC API</h3><div class="value" id="sync">--</div></div>
+<div class="card"><h3>ANDROID BUILD</h3><div class="value" id="build">CHECKING</div><div class="small" id="buildtime">GitHub Actions</div></div>
+<div class="card"><h3>LAST CHECK</h3><div class="value" id="last">--</div></div>
+</div>
+
+<div class="panel">
+<h2>ANDROID FUNCTIONAL TESTS</h2>
+<div class="log" id="tests">
+SMS Permission: NOT VERIFIED
+SMS Reading: NOT VERIFIED
+Two-device Sync: NOT VERIFIED
+Background Sync: NOT VERIFIED
+Encryption Delivery: NOT VERIFIED
+Android Compatibility: NOT VERIFIED
+Real Device Test: REQUIRED
+</div>
+</div>
+
+<div class="panel">
+<h2>SYSTEM DIAGNOSTICS</h2>
+<div class="log" id="logs">Initializing monitoring...</div>
+</div>
+
+<div class="panel">
+<h2>GITHUB BUILD DETAILS</h2>
+<div class="log" id="github">Waiting for GitHub...</div>
+</div>
+
+<div class="panel">
+<button onclick="refresh()">REFRESH NOW</button>
+<p class="small">Automatic refresh every 20 seconds.</p>
+</div>
+
+<footer>MESSAGESYNC // AUTHORIZED DEVICE MONITORING<br>
+Monitoring only. No SMS content is displayed here.</footer>
+
+<script>
+const API="https://messagesync-pairing.onrender.com";
+const REPO="sargodev8119-hash/MessageSync";
+
+function set(id,value){
+ document.getElementById(id).textContent=value;
+}
+function log(message){
+ const el=document.getElementById("logs");
+ el.textContent=new Date().toLocaleTimeString()+" | "+message+"\n"+el.textContent;
+}
+async function refresh(){
+ set("last","...");
+ set("updated","Checking live services...");
+ try{
+  const r=await fetch(API+"/health",{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const d=await r.json();
+  set("backend",d.status==="online"?"ONLINE":"CHECK");
+  set("pairing",d.pairing==="available"?"AVAILABLE":String(d.pairing??"UNKNOWN"));
+  set("pairs",d.active_pairs??"--");
+  set("records",d.encrypted_sync_records??"--");
+  set("storage",d.storage??"UNKNOWN");
+  set("sync",d.message_sync??"UNKNOWN");
+  log("Backend health response received.");
+  log("Active pairs: "+(d.active_pairs??"unknown"));
+  log("Encrypted records: "+(d.encrypted_sync_records??"unknown"));
+ }catch(e){
+  set("backend","OFFLINE / ERROR");
+  set("pairing","UNKNOWN");
+  log("Backend check failed: "+e.message);
+  log("Possible network, server or CORS issue.");
+ }
+ set("last",new Date().toLocaleTimeString());
+ set("updated","Last updated: "+new Date().toLocaleString());
+ try{
+  const r=await fetch("https://api.github.com/repos/"+REPO+"/actions/runs?per_page=5");
+  if(!r.ok)throw Error("GitHub HTTP "+r.status);
+  const d=await r.json();
+  const run=d.workflow_runs?.[0];
+  if(run){
+   set("build",run.status==="completed"?run.conclusion.toUpperCase():"RUNNING");
+   set("buildtime",run.name+" | "+run.head_branch);
+   set("github","Build: "+run.name+"\nStatus: "+run.status+"\nResult: "+(run.conclusion||"Pending")+"\nCommit: "+run.head_sha+"\nUpdated: "+run.updated_at);
+  }else{
+   set("build","NO BUILD");
+   set("github","No workflow runs found.");
+  }
+ }catch(e){
+  set("build","UNKNOWN");
+  set("github","GitHub check failed: "+e.message);
+ }
+}
+refresh();
+setInterval(refresh,20000);
+</script>
+</body>
+</html>
